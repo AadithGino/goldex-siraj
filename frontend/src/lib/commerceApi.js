@@ -1,7 +1,17 @@
 import { api } from '@/lib/api'
 
-export const sendOtp = (phone) => api.post('/customer/auth/otp/send', { phone })
-export const verifyOtp = (phone, code) => api.post('/customer/auth/otp/verify', { phone, code: String(code) })
+export const sendOtp = (payload) => {
+  const body = typeof payload === 'string'
+    ? { channel: 'phone', phone: payload }
+    : payload
+  return api.post('/customer/auth/otp/send', body)
+}
+export const verifyOtp = (payload, codeMaybe) => {
+  const body = typeof payload === 'string'
+    ? { channel: 'phone', phone: payload, code: String(codeMaybe) }
+    : { ...payload, code: String(payload.code ?? codeMaybe) }
+  return api.post('/customer/auth/otp/verify', body)
+}
 export const placeOrder = (payload) => api.post('/customer/orders', {
   address_id: payload.p_address_id,
   coupon_code: payload.p_coupon_code,

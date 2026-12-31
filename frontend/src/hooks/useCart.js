@@ -5,7 +5,14 @@ import { useCustomerAuth } from '@/contexts/CustomerAuthContext'
 export function useCart() {
   const { isAuthenticated } = useCustomerAuth()
   const queryClient = useQueryClient()
-  const query = useQuery({ queryKey: ['cart'], queryFn: () => api.get('/customer/cart'), enabled: isAuthenticated })
+  const query = useQuery({
+    queryKey: ['cart'],
+    queryFn: () => api.get('/customer/cart'),
+    enabled: isAuthenticated,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  })
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['cart'] })
   const add = useMutation({ mutationFn: ({ variantId, qty = 1, customizationRequest = null }) => api.post('/customer/cart', { variant_id: variantId, qty, customization_request: customizationRequest }), onSuccess: invalidate })
   const updateQty = useMutation({ mutationFn: ({ itemId, qty }) => qty < 1 ? api.delete(`/customer/cart/${itemId}`) : api.patch(`/customer/cart/${itemId}`, { qty }), onSuccess: invalidate })

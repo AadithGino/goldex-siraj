@@ -121,6 +121,7 @@
   "signedOut": "تم تسجيل الخروج",
   "welcomeBack": "مرحباً بعودتك!",
   "otpSentDemo": "تم إرسال OTP. يرجى التحقق من هاتفك.",
+  "otpSentEmail": "تم إرسال OTP. يرجى التحقق من بريدك الإلكتروني.",
   "returnRequestSubmitted": "تم تقديم الطلب — سنراجعه قريباً",
   "schemeEnrolled": "تم التسجيل! تتبع وادفع الأقساط من لوحة الخطة.",
   "schemePaymentSuccess": "تم تسجيل دفعة القسط · فاتورة {{number}}",

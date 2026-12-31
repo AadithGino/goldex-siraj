@@ -8,7 +8,7 @@ export function AuthProvider({ children }) {
   const queryClient = useQueryClient()
   const [customer, setCustomer] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [otpPhone, setOtpPhone] = useState(null)
+  const [otpChallenge, setOtpChallenge] = useState(null)
 
   const refreshCustomer = useCallback(async () => {
     try {
@@ -29,14 +29,49 @@ export function AuthProvider({ children }) {
     return () => { mounted = false }
   }, [refreshCustomer])
 
-  const sendOtp = useCallback(async (phone) => {
-    const result = await api.post('/customer/auth/otp/send', { phone })
-    setOtpPhone(phone)
+  const primeOtpChallenge = useCallback((challenge) => {
+    const channel = challenge?.channel === 'email' ? 'email' : 'phone'
+    const email = channel === 'email' ? String(challenge?.email || '').trim().toLowerCase() || null : null
+    const phone = channel === 'phone' ? String(challenge?.phone || '').trim() || null : null
+    if (!email && !phone) return null
+    const next = {
+      channel,
+      phone,
+      email,
+      destination: challenge?.destination || email || phone,
+    }
+    setOtpChallenge(next)
+    return next
+  }, [])
+
+  const sendOtp = useCallback(async (payload) => {
+    const body = typeof payload === 'string'
+      ? { channel: 'phone', phone: payload }
+      : {
+          channel: payload.channel || (payload.email ? 'email' : 'phone'),
+          ...(payload.phone ? { phone: payload.phone } : {}),
+          ...(payload.email ? { email: payload.email } : {}),
+        }
+    const result = await api.post('/customer/auth/otp/send', body)
+    setOtpChallenge({
+      channel: body.channel,
+      phone: body.phone || null,
+      email: body.email || null,
+      destination: result?.destination || body.email || body.phone,
+    })
     return result
   }, [])
 
-  const verifyOtp = useCallback(async (phone, code) => {
-    const result = await api.post('/customer/auth/otp/verify', { phone, code: String(code) })
+  const verifyOtp = useCallback(async (payload, codeMaybe) => {
+    const body = typeof payload === 'string'
+      ? { channel: 'phone', phone: payload, code: String(codeMaybe) }
+      : {
+          channel: payload.channel || (payload.email ? 'email' : 'phone'),
+          ...(payload.phone ? { phone: payload.phone } : {}),
+          ...(payload.email ? { email: payload.email } : {}),
+          code: String(payload.code ?? codeMaybe),
+        }
+    const result = await api.post('/customer/auth/otp/verify', body)
     if (result?.access_token) {
       setAccessToken(result.access_token, {
         refreshToken: result.refresh_token,
@@ -45,21 +80,38 @@ export function AuthProvider({ children }) {
     }
     setCustomer(result.user)
     queryClient.setQueryData(['customer-profile'], result.user)
-    setOtpPhone(null)
+    setOtpChallenge(null)
     return result
   }, [queryClient])
 
   const logout = useCallback(async () => {
     await api.post('/customer/auth/logout').catch(() => null)
     clearAccessToken('customer')
-    setOtpPhone(null)
+    setOtpChallenge(null)
     setCustomer(null)
     queryClient.clear()
   }, [queryClient])
 
   const user = customer ? { id: customer.id, phone: customer.phone, email: customer.email } : null
   const session = customer ? { user } : null
-  const value = useMemo(() => ({ session, user, customer, loading, otpPhone, sendOtp, verifyOtp, logout, refreshCustomer, isLoading: loading, isAuthenticated: !!customer, requestOtp: sendOtp, signOut: logout }), [session, user, customer, loading, otpPhone, sendOtp, verifyOtp, logout, refreshCustomer])
+  const otpPhone = otpChallenge?.phone || null
+  const value = useMemo(() => ({
+    session,
+    user,
+    customer,
+    loading,
+    otpPhone,
+    otpChallenge,
+    primeOtpChallenge,
+    sendOtp,
+    verifyOtp,
+    logout,
+    refreshCustomer,
+    isLoading: loading,
+    isAuthenticated: !!customer,
+    requestOtp: sendOtp,
+    signOut: logout,
+  }), [session, user, customer, loading, otpPhone, otpChallenge, primeOtpChallenge, sendOtp, verifyOtp, logout, refreshCustomer])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

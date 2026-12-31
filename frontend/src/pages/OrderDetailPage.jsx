@@ -28,6 +28,7 @@ import {
   OrderRequestBadges,
 } from "@/components/orders/OrderShared";
 import { InvoiceNumber } from "@/components/shared/InvoiceNumber";
+import { BankTransferDetails } from "@/components/checkout/BankTransferDetails";
 import { AddressDisplay } from "@/components/shared/AddressDisplay";
 import { formatDateSafe } from "@/lib/date";
 import { isEstimatedPricing, orderDisplayTotal } from "@/lib/orderAdapter";
@@ -402,8 +403,11 @@ function OrderDetailContent() {
                 </div>
               )}
               {awaitingManual && (
-                <div className="rounded-md border border-gold/30 bg-gold/10 px-2 py-1 text-xs text-navy">
-                  {t("orders:awaitingVerification")}
+                <div className="space-y-2">
+                  <div className="rounded-md border border-gold/30 bg-gold/10 px-2 py-1 text-xs text-navy">
+                    {t("orders:awaitingVerification")}
+                  </div>
+                  <BankTransferDetails />
                 </div>
               )}
               {verifiedManual && (

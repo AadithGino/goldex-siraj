@@ -1,6 +1,14 @@
 {
   "home": "الرئيسية",
   "shopAll": "تسوق الكل",
+  "browsePurity": "العيار",
+  "browsePurityAll": "الكل",
+  "purityShort": {
+    "18k": "18 قيراط",
+    "21k": "21 قيراط",
+    "22k": "22 قيراط",
+    "24k": "24 قيراط"
+  },
   "shop": "تسوق",
   "wishlist": "المفضلة",
   "cart": "السلة",
@@ -13,7 +21,7 @@
   "accountAria": "الحساب",
   "cartAria": "السلة",
   "menuAria": "القائمة",
-    "footer": {
+  "footer": {
     "shopHeading": "تسوق",
     "allJewellery": "جميع المجوهرات",
     "customJewellery": "مجوهرات مخصصة",

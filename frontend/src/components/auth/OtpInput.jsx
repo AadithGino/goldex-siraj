@@ -3,10 +3,19 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-export function OtpInput({ phone, onSubmit, onBack, isLoading, testOtp }) {
+export function OtpInput({
+  destination,
+  phone,
+  channel = 'phone',
+  onSubmit,
+  onBack,
+  isLoading,
+  testOtp,
+}) {
   const { t } = useTranslation(['auth', 'common'])
   const [code, setCode] = useState('')
   const showTestOtp = typeof testOtp === 'string' && /^\d{6}$/.test(testOtp)
+  const target = destination || phone
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -18,7 +27,7 @@ export function OtpInput({ phone, onSubmit, onBack, isLoading, testOtp }) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <p className="text-sm text-muted">
         {t('auth:otpIntro')}{' '}
-        <span className="font-semibold text-navy">{phone}</span>
+        <span className="font-semibold text-navy">{target}</span>
       </p>
       {showTestOtp ? (
         <div
@@ -50,7 +59,6 @@ export function OtpInput({ phone, onSubmit, onBack, isLoading, testOtp }) {
           type="text"
           inputMode="numeric"
           maxLength={6}
-          placeholder={t('auth:otpPlaceholder')}
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
           required
@@ -62,7 +70,7 @@ export function OtpInput({ phone, onSubmit, onBack, isLoading, testOtp }) {
         {isLoading ? t('common:verifying') : t('auth:verifySignIn')}
       </Button>
       <Button type="button" variant="ghost" className="w-full" onClick={onBack}>
-        {t('auth:changeNumber')}
+        {channel === 'email' ? t('auth:changeEmail') : t('auth:changeNumber')}
       </Button>
     </form>
   )

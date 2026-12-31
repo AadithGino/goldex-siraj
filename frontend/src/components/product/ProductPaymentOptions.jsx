@@ -15,6 +15,7 @@ export function ProductPaymentOptions({
   className,
   layout = 'default',
   tabbySource = 'product',
+  showTabby = true,
 }) {
   const { t } = useTranslation(['product', 'nav', 'checkout'])
   const { data: settings } = useStoreSettings()
@@ -24,8 +25,9 @@ export function ProductPaymentOptions({
   const methods = getEnabledStorePaymentMethods(settings)
   const tabbyOn = settings?.online_checkout_enabled && settings?.tabby_configured
   const otherMethods = methods.filter((m) => !(m.key === 'tabby' && tabbyOn))
+  const showTabbyBlock = tabbyOn && showTabby
 
-  if (!hasPrice || (!tabbyOn && methods.length === 0)) return null
+  if (!hasPrice || (!showTabbyBlock && otherMethods.length === 0)) return null
 
   return (
     <section
@@ -51,7 +53,7 @@ export function ProductPaymentOptions({
         </>
       )}
 
-      {tabbyOn && (
+      {tabbyOn && showTabby && (
         <div className={cn(compact ? 'mt-2' : 'mt-3')}>
           <TabbyPromoSnippet price={amount} source={tabbySource} />
         </div>
@@ -60,7 +62,7 @@ export function ProductPaymentOptions({
       {otherMethods.length > 0 && (
         <div
           className={cn(
-            tabbyOn && 'border-t border-line',
+            tabbyOn && showTabby && 'border-t border-line',
             compact ? 'mt-2 pt-2' : 'mt-4 pt-3',
           )}
         >

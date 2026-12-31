@@ -9,7 +9,6 @@ import { ProductWhatsAppEnquiry } from '@/components/product/ProductWhatsAppEnqu
 export function ProductBuyActions({
   variantId,
   customizationRequest,
-  product,
   productName,
   variant,
   isOutOfStock = false,
@@ -44,7 +43,6 @@ export function ProductBuyActions({
       </AddToBagButton>
 
       <ProductWhatsAppEnquiry
-        product={product}
         productName={productName}
         variant={variant}
         variantId={variantId}

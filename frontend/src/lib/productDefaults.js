@@ -85,8 +85,10 @@ export function toProductPayload(input = {}) {
     brand_id: input.brand_id || null,
     description: input.description ?? null,
     description_ar: input.description_ar ?? null,
-    short_description: input.short_description ?? input.short_desc ?? null,
-    short_description_ar: input.short_description_ar ?? input.short_desc_ar ?? null,
+    // Prefer form keys (short_desc*) — productToFormState also keeps API short_description*
+    // on the object, and that stale value must not win over what the admin typed.
+    short_description: input.short_desc ?? input.short_description ?? null,
+    short_description_ar: input.short_desc_ar ?? input.short_description_ar ?? null,
     metal_type: input.metal_type ?? 'gold',
     metal_color: input.metal_color ?? 'yellow',
     purity: input.purity ?? null,
@@ -113,8 +115,8 @@ export function productToFormState(product) {
   const state = {
     ...DEFAULT_PRODUCT,
     ...toProductPayload(product),
-    short_desc: product.short_description ?? '',
-    short_desc_ar: product.short_description_ar ?? '',
+    short_desc: product.short_description ?? product.short_desc ?? '',
+    short_desc_ar: product.short_description_ar ?? product.short_desc_ar ?? '',
     brand_id: product.brand_id || '',
     metal_color: product.metal_color ?? 'yellow',
     wastage_percent:
@@ -124,6 +126,9 @@ export function productToFormState(product) {
     is_customizable: product.is_customizable ?? false,
     customization_note: product.customization_note ?? '',
   }
+  // Form binds to short_desc*; drop API keys so they cannot stale-override on save.
+  delete state.short_description
+  delete state.short_description_ar
   state.gender = normalizeGender(state.gender)
   state.occasion = normalizeOccasions(product.occasion)
   state.tax_treatment =

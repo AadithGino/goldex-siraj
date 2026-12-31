@@ -78,6 +78,8 @@ export function HomeSplitPromoSection({
             className={cn(
               'relative flex flex-col justify-center p-6 sm:p-8 lg:p-10 xl:p-12',
               imageFirst ? 'lg:order-2' : 'lg:order-1',
+              /* Global h2 { color: navy } in index.css beats utilities — force light headings on dark panels */
+              tone === 'dark' && '[&_h2]:text-gold-3!',
             )}
           >
             {tone === 'light' && (

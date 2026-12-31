@@ -17,6 +17,14 @@ import { useTabbyAbandon } from '@/hooks/useTabby'
 import { Button } from '@/components/ui/button'
 import { formatAED } from '@/lib/pricing'
 import { tabbyReasonFromError, tabbyUnavailableMessage } from '@/lib/tabby'
+import {
+  clearCheckoutAddressId,
+  clearCheckoutSession,
+  persistCheckoutAddressId,
+  persistCheckoutDraft,
+  readCheckoutAddressId,
+  readCheckoutDraft,
+} from '@/lib/checkoutPersist'
 import { cn } from '@/lib/utils'
 
 function CheckoutPageContent() {
@@ -30,6 +38,7 @@ function CheckoutPageContent() {
   const [tabbyNotice, setTabbyNotice] = useState(null)
   const [tabbyRejectionReason, setTabbyRejectionReason] = useState(null)
   const [returningFromTabby, setReturningFromTabby] = useState(false)
+  const draft = useMemo(() => readCheckoutDraft(), [])
 
   const steps = useMemo(
     () => [
@@ -40,12 +49,14 @@ function CheckoutPageContent() {
     [t]
   )
 
-  const [step, setStep] = useState(0)
-  const [selectedAddressId, setSelectedAddressId] = useState(null)
+  const [step, setStep] = useState(() => draft?.step ?? 0)
+  const [selectedAddressId, setSelectedAddressId] = useState(() => readCheckoutAddressId())
   const [showAddressForm, setShowAddressForm] = useState(false)
-  const [appliedCoupon, setAppliedCoupon] = useState(null)
-  const [isGift, setIsGift] = useState(false)
-  const [giftNote, setGiftNote] = useState('')
+  const [appliedCoupon, setAppliedCoupon] = useState(() => (
+    draft?.couponCode ? { code: draft.couponCode } : null
+  ))
+  const [isGift, setIsGift] = useState(() => Boolean(draft?.isGift))
+  const [giftNote, setGiftNote] = useState(() => draft?.giftNote || '')
 
   const idempotencyKeyRef = useRef(
     typeof crypto !== 'undefined' && crypto.randomUUID
@@ -62,6 +73,16 @@ function CheckoutPageContent() {
       expectedTotalRef.current = totals.total
     }
   }, [step, totals.total])
+
+  // Keep checkout draft across tab switches / soft remounts (not a hard navigation reload).
+  useEffect(() => {
+    persistCheckoutDraft({
+      step,
+      isGift,
+      giftNote,
+      couponCode: appliedCoupon?.code || null,
+    })
+  }, [step, isGift, giftNote, appliedCoupon?.code])
 
   const activeAddressId =
     selectedAddressId || addresses.find((a) => a.is_default)?.id || addresses[0]?.id
@@ -98,6 +119,7 @@ function CheckoutPageContent() {
     try {
       const saved = await create(form)
       setSelectedAddressId(saved.id)
+      persistCheckoutAddressId(saved.id)
       setShowAddressForm(false)
       toast.success(t('common:addressSaved'))
     } catch (err) {
@@ -145,6 +167,13 @@ function CheckoutPageContent() {
       }
 
       if (paymentProvider === 'tabby' && result.checkout_url) {
+        persistCheckoutAddressId(activeAddressId)
+        persistCheckoutDraft({
+          step: 2,
+          isGift: !!giftOrder,
+          giftNote: giftOrder ? note?.trim() || '' : '',
+          couponCode: appliedCoupon?.code || null,
+        })
         setLeavingForPayment(true)
         toast.message(t('checkout:tabby.redirecting'))
         window.location.assign(result.checkout_url)
@@ -164,6 +193,7 @@ function CheckoutPageContent() {
         return
       }
 
+      clearCheckoutSession()
       navigate(`/orders/${result.order_id}`, { replace: true })
     } catch (err) {
       setLeavingForPayment(false)
@@ -239,7 +269,10 @@ function CheckoutPageContent() {
                   <AddressSelect
                     addresses={addresses}
                     selectedId={activeAddressId}
-                    onSelect={setSelectedAddressId}
+                    onSelect={(id) => {
+                      setSelectedAddressId(id)
+                      persistCheckoutAddressId(id)
+                    }}
                     showForm={showAddressForm}
                     onToggleForm={() => setShowAddressForm((v) => !v)}
                     onSaveAddress={handleSaveAddress}

@@ -43,10 +43,19 @@ function buildCompleteVariantBody({ product_stones: stones, stock_qty, ...varian
   }
 }
 
-export function useAdminProducts({ page = 1, limit = 50, search } = {}) {
+export function useAdminProducts({ page = 1, limit = 50, search, categoryId, status } = {}) {
   return useQuery({
-    queryKey: ['admin-products', { page, limit, search }],
-    queryFn: () => getProducts({ includeInactive: true, page, limit, search, withMeta: true }),
+    queryKey: ['admin-products', { page, limit, search, categoryId, status }],
+    queryFn: () =>
+      getProducts({
+        includeInactive: true,
+        page,
+        limit,
+        search,
+        categoryId: categoryId && categoryId !== 'all' ? categoryId : undefined,
+        status: status && status !== 'all' ? status : undefined,
+        withMeta: true,
+      }),
   })
 }
 export function useAdminProduct(productId) {

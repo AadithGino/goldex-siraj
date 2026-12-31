@@ -116,6 +116,16 @@
     "manual": "Bank/card transfer",
     "online": "Online Payment"
   },
+  "bankTransfer": {
+    "title": "Bank transfer details",
+    "note": "Transfer the locked amount to this account. The store marks the order paid only after the transfer is verified.",
+    "accountName": "Name",
+    "bankName": "Bank name",
+    "accountNumber": "Account number",
+    "iban": "IBAN",
+    "swift": "SWIFT code",
+    "branch": "Branch"
+  },
   "paymentStatus": {
     "pending": "Payment pending",
     "paid": "Paid",

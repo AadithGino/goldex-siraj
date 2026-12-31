@@ -10,18 +10,34 @@ export const getProductImages = () => list('images').then((rows) => rows.map((im
 
 function normalizeProductDetail(product) {
   if (!product) return null
-  const variants = (product.product_variants || product.variants || []).map((variant) => ({
-    ...variant,
-    variant_label: variant.label || variant.variant_label,
-    size: variant.size_label || variant.ring_size || variant.bangle_size || variant.chain_length_inch,
-    product_stones: variant.product_stones || [],
-  }))
+  const variants = (product.product_variants || product.variants || []).map((variant) => {
+    const stones = variant.product_stones || []
+    const primaryStone = stones.find((stone) => stone?.stone_type && stone.stone_type !== 'none')
+    return {
+      ...variant,
+      variant_label: variant.label || variant.variant_label,
+      size_type: variant.size_type || variant.jewellery_type || null,
+      size: variant.size
+        || variant.size_label
+        || variant.ring_size
+        || variant.bangle_size
+        || variant.chain_length_inch
+        || null,
+      stone_type: variant.stone_type || primaryStone?.stone_type || 'none',
+      product_stones: stones,
+    }
+  })
   const images = (product.product_images || product.images || []).map((image) => ({
     ...image,
     url: image.image_url || image.url,
   }))
   return {
     ...product,
+    // Storefront/admin UI uses short_desc*; API persists short_description*
+    short_desc: product.short_desc ?? product.short_description ?? '',
+    short_desc_ar: product.short_desc_ar ?? product.short_description_ar ?? '',
+    short_description: product.short_description ?? product.short_desc ?? null,
+    short_description_ar: product.short_description_ar ?? product.short_desc_ar ?? null,
     occasions: product.occasions || product.occasion || [],
     variants,
     product_variants: variants,
@@ -40,21 +56,45 @@ function normalizeProductDetail(product) {
  * Server-side hydrated product listing. Returns { items, meta } when withMeta is true,
  * otherwise a plain array for backward-compatible storefront callers.
  */
-export async function getProducts(options = {}) {
-  const admin = options.includeInactive
-  const base = admin ? '/admin/catalog' : '/customer/catalog'
+function joinCsv(value) {
+  if (value == null || value === '') return undefined
+  if (Array.isArray(value)) {
+    const parts = value.map((entry) => String(entry || '').trim()).filter(Boolean)
+    return parts.length ? parts.join(',') : undefined
+  }
+  const raw = String(value).trim()
+  return raw || undefined
+}
+
+function buildProductListQuery(options = {}) {
   const page = options.page || 1
   const limit = options.limit || 50
-  const query = {
+  return {
     page,
     limit,
     hydrate: '1',
     search: options.search || undefined,
     category_id: options.categoryId || undefined,
     brand_id: options.brandId || undefined,
+    status: options.status || undefined,
+    purity: options.purity || undefined,
+    gender: joinCsv(options.gender || options.genders),
+    occasion: joinCsv(options.occasion || options.occasions),
+    size: joinCsv(options.size || options.sizes),
+    stone_type: joinCsv(options.stoneType || options.stoneTypes),
+    min_weight: options.minWeight ?? undefined,
+    max_weight: options.maxWeight ?? undefined,
+    min_price: options.minPrice ?? undefined,
+    max_price: options.maxPrice ?? undefined,
+    sort: options.sort || undefined,
     is_featured: options.featured ? true : undefined,
+    created_within_days: options.createdWithinDays || undefined,
+    cursor: options.cursor || undefined,
   }
-  const { data, meta } = await api.getWithMeta(`${base}/products`, query)
+}
+
+function mapProductListRows(data, options = {}) {
+  const admin = options.includeInactive
   let mapped = (data || []).map(normalizeProductDetail)
   if (!admin) {
     mapped = mapped
@@ -65,10 +105,43 @@ export async function getProducts(options = {}) {
       }))
       .filter((product) => product.product_variants.length)
   }
-  if (options.occasion) mapped = mapped.filter((product) => product.occasions?.includes(options.occasion))
-  if (options.search && !query.search) mapped = fuzzyFilter(mapped, options.search, ['name', 'name_ar', 'short_description', 'description', 'slug', 'metal_color', 'brands.name'])
-  if (options.withMeta) return { items: mapped, meta: meta || { page, limit, total: mapped.length, pages: 1 } }
   return mapped
+}
+
+export async function getProducts(options = {}) {
+  const admin = options.includeInactive
+  const base = admin ? '/admin/catalog' : '/customer/catalog'
+  const query = buildProductListQuery(options)
+  const { data, meta } = await api.getWithMeta(`${base}/products`, query)
+  let mapped = mapProductListRows(data, options)
+  if (options.search && !query.search) {
+    mapped = fuzzyFilter(mapped, options.search, ['name', 'name_ar', 'short_description', 'description', 'slug', 'metal_color', 'brands.name'])
+  }
+  if (options.withMeta) {
+    return {
+      items: mapped,
+      meta: meta || {
+        page: query.page,
+        limit: query.limit,
+        total: mapped.length,
+        pages: 1,
+        next_cursor: null,
+        has_more: false,
+      },
+    }
+  }
+  return mapped
+}
+
+/** One page for infinite/cursor product lists. */
+export async function getProductsPage(options = {}) {
+  const result = await getProducts({ ...options, withMeta: true })
+  return {
+    items: result.items || [],
+    meta: result.meta || {},
+    nextCursor: result.meta?.next_cursor || null,
+    hasMore: Boolean(result.meta?.has_more),
+  }
 }
 
 /** Direct product detail by id or slug — avoids downloading the full catalog join. */

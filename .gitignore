@@ -58,3 +58,4 @@ uploads/
 docs/tabby-qa/scripts/qa-auth.json
 docs/tabby-qa/screenshots/*.png
 docs/tabby-qa/tabby-qa-screenshots.zip
+frontend/public/tabby.zip

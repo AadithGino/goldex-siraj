@@ -60,6 +60,20 @@ describe('Phase 22 frontend catalog payloads', () => {
     expect(payload.video_url).toBeUndefined()
   })
 
+  it('toProductPayload prefers edited short_desc over stale short_description', () => {
+    const payload = toProductPayload({
+      category_id: '507f1f77bcf86cd799439011',
+      name: 'Ring',
+      slug: 'ring',
+      short_description: 'old short from API load',
+      short_description_ar: 'قديم',
+      short_desc: 'new short typed in form',
+      short_desc_ar: 'جديد',
+    })
+    expect(payload.short_description).toBe('new short typed in form')
+    expect(payload.short_description_ar).toBe('جديد')
+  })
+
   it('toCategoryPayload emits CategoryFormDialog contract fields', () => {
     const payload = toCategoryPayload({
       name: 'Rings',

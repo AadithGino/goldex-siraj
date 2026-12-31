@@ -60,7 +60,7 @@ export function BannerRow({ position, title, subtitle, full = false }) {
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
         {(title || subtitle) && (
           <div className="mb-5 text-center">
-            {title && <h2 className="font-display text-[clamp(22px,2.6vw,34px)] text-navy">{title}</h2>}
+            {title && <h2 className="font-display text-[clamp(20px,2.2vw,32px)] leading-tight text-navy">{title}</h2>}
             {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
             <div className="gold-rule mx-auto mt-3" />
           </div>

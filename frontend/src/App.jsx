@@ -29,6 +29,8 @@ const HomePage = lazyNamed(() => import('@/pages/HomePage').then((m) => ({ defau
 const CategoryPage = lazyNamed(() => import('@/pages/CategoryPage').then((m) => ({ default: m.CategoryPage })))
 const ProductPage = lazyNamed(() => import('@/pages/ProductPage').then((m) => ({ default: m.ProductPage })))
 const BrandPage = lazyNamed(() => import('@/pages/BrandPage').then((m) => ({ default: m.BrandPage })))
+const CollectionsPage = lazyNamed(() => import('@/pages/CollectionsPage').then((m) => ({ default: m.CollectionsPage })))
+const CategoriesPage = lazyNamed(() => import('@/pages/CategoriesPage').then((m) => ({ default: m.CategoriesPage })))
 const SearchPage = lazyNamed(() => import('@/pages/SearchPage').then((m) => ({ default: m.SearchPage })))
 const LoginPage = lazyNamed(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })))
 const WishlistPage = lazyNamed(() => import('@/pages/WishlistPage').then((m) => ({ default: m.WishlistPage })))
@@ -101,10 +103,12 @@ const router = createBrowserRouter([
       { path: 'category/:slug', element: <CategoryPage /> },
       { path: 'product/:slug', element: <ProductPage /> },
       { path: 'brand/:slug', element: <BrandPage /> },
+      { path: 'collections', element: <CollectionsPage /> },
+      { path: 'categories', element: <CategoriesPage /> },
       { path: 'search', element: <SearchPage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'wishlist', element: <RequireCustomer><WishlistPage /></RequireCustomer> },
-      { path: 'cart', element: <CartPage /> },
+      { path: 'cart', element: <RequireCustomer><CartPage /></RequireCustomer> },
       { path: 'checkout', element: <CheckoutPage /> },
       { path: 'orders', element: <OrdersPage /> },
       { path: 'orders/:id', element: <OrderDetailPage /> },

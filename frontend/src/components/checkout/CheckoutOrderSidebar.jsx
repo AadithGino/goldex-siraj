@@ -5,7 +5,9 @@ import { formatVariantSize } from '@/lib/constants'
 import { useContentLang } from '@/hooks/useContentLang'
 import { pickField } from '@/lib/contentLocale'
 import { CartSummary } from '@/components/cart/CartSummary'
+import { TabbyPromoSnippet } from '@/components/payments/TabbySnippet'
 import { ProductPaymentOptions } from '@/components/product/ProductPaymentOptions'
+import { useStoreSettings } from '@/hooks/useStoreSettings'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export function CheckoutOrderSidebar({
@@ -19,6 +21,8 @@ export function CheckoutOrderSidebar({
 }) {
   const { t } = useTranslation(['checkout', 'common'])
   const lang = useContentLang()
+  const { data: settings } = useStoreSettings()
+  const tabbyOn = settings?.online_checkout_enabled && settings?.tabby_configured
 
   return (
     <div className="space-y-3">
@@ -85,6 +89,13 @@ export function CheckoutOrderSidebar({
         showCheckout={showCheckout}
         checkoutLabel={checkoutLabel}
         checkoutTo={checkoutTo}
+        promoAfterTotal={
+          !isLoading && tabbyOn && totals.total > 0 ? (
+            <div className="mt-3">
+              <TabbyPromoSnippet price={totals.total} source="cart" />
+            </div>
+          ) : null
+        }
       />
 
       {!isLoading && totals.total > 0 && (
@@ -92,6 +103,7 @@ export function CheckoutOrderSidebar({
           price={totals.total}
           layout="compact"
           tabbySource="cart"
+          showTabby={false}
         />
       )}
     </div>

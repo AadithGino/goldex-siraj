@@ -4,6 +4,7 @@ import { BannerRow } from '@/components/home/BannerRow'
 import { CategoryStrip } from '@/components/home/CategoryStrip'
 import { BrandStrip } from '@/components/home/BrandStrip'
 import { FeaturedGrid } from '@/components/home/FeaturedGrid'
+import { NewArrivalsGrid } from '@/components/home/NewArrivalsGrid'
 import { OccasionGrid } from '@/components/home/OccasionGrid'
 import { TrustBar } from '@/components/home/TrustBar'
 import { SchemeSection } from '@/components/home/SchemeSection'
@@ -32,8 +33,8 @@ export function HomePage() {
       {/* Shop by category */}
       <CategoryStrip />
 
-      {/* Shop by brand */}
-      <BrandStrip products={products || []} productsLoading={productsLoading} />
+      {/* Shop by brand — counts come from brands API aggregation */}
+      <BrandStrip />
 
       {/* Shop by collection — 3 portrait banners */}
       <BannerRow position="collection" title={t('home:shopByCollection')} />
@@ -45,8 +46,11 @@ export function HomePage() {
         subtitle={t('home:specialOffersSubtitle')}
       />
 
-      {/* Featured / best sellers */}
-      <FeaturedGrid products={products || []} isLoadingProducts={productsLoading} />
+      {/* Featured / best sellers — own API query (is_featured), not the shared home product page */}
+      <FeaturedGrid />
+
+      {/* Jewellery added in the last 30 days */}
+      <NewArrivalsGrid />
 
       {/* Mid-page full-width campaign band */}
       <BannerRow position="deal" full />

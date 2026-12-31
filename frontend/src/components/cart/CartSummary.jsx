@@ -17,6 +17,7 @@ export function CartSummary({
   showCheckout = true,
   checkoutLabel,
   checkoutTo = '/checkout',
+  promoAfterTotal = null,
   className,
 }) {
   const { t } = useTranslation(['checkout', 'common'])
@@ -62,6 +63,7 @@ export function CartSummary({
               <span className="text-gold">{formatINR(total)}</span>
             </div>
             <p className="text-[11px] text-muted">{t('checkout:finalPriceNote')}</p>
+            {promoAfterTotal}
           </>
         )}
 

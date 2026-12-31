@@ -2,11 +2,15 @@ import { useTranslation } from 'react-i18next'
 import { formatINR } from '@/lib/pricing'
 import { usePriceBreakup } from '@/hooks/usePriceBreakup'
 import { Skeleton } from '@/components/ui/skeleton'
+import { TabbyPromoSnippet } from '@/components/payments/TabbySnippet'
 import { ProductPaymentOptions } from '@/components/product/ProductPaymentOptions'
+import { useStoreSettings } from '@/hooks/useStoreSettings'
 
-export function ProductPriceSummary({ variantId, showPaymentOptions = true }) {
+export function ProductPriceSummary({ variantId, showPaymentOptions = true, showTabbyPromo = true }) {
   const { t } = useTranslation('product')
+  const { data: settings } = useStoreSettings()
   const { data: breakup, isLoading, error } = usePriceBreakup(variantId)
+  const tabbyOn = settings?.online_checkout_enabled && settings?.tabby_configured
   const hasFixedPrice = breakup?.fixed_price != null || breakup?.price_override != null
 
   if (isLoading) {
@@ -41,8 +45,19 @@ export function ProductPriceSummary({ variantId, showPaymentOptions = true }) {
           {` · ${t('includesVatNote')}`}
         </p>
       )}
+      {showTabbyPromo && tabbyOn && (
+        <div className="mt-3">
+          <TabbyPromoSnippet
+            price={breakup.display_total ?? breakup.total}
+            source="product"
+          />
+        </div>
+      )}
       {showPaymentOptions ? (
-        <ProductPaymentOptions price={breakup.display_total ?? breakup.total} />
+        <ProductPaymentOptions
+          price={breakup.display_total ?? breakup.total}
+          showTabby={false}
+        />
       ) : null}
     </div>
   )

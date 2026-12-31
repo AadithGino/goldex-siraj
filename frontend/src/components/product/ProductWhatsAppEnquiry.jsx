@@ -9,15 +9,10 @@ import {
   STORE_WHATSAPP_E164,
   resolveStoreWhatsAppE164,
 } from '@/lib/storeIdentity'
-import {
-  buildWhatsAppChatUrl,
-  buildWhatsAppEnquiryMessage,
-  pickProductImageUrl,
-} from '@/lib/whatsappEnquiry'
+import { buildWhatsAppChatUrl, buildWhatsAppEnquiryMessage } from '@/lib/whatsappEnquiry'
 import { cn } from '@/lib/utils'
 
 export function ProductWhatsAppEnquiry({
-  product,
   productName,
   variant,
   variantId,
@@ -36,19 +31,17 @@ export function ProductWhatsAppEnquiry({
     const price =
       breakup?.display_total ?? breakup?.total
     const priceLabel = price != null ? formatINR(price) : null
-    const imageUrl = pickProductImageUrl(product?.product_images, variantId)
     const productUrl =
       typeof window !== 'undefined' ? window.location.href : null
     const message = buildWhatsAppEnquiryMessage({
       t,
       productName,
       variant,
-      imageUrl,
       productUrl,
       priceLabel,
     })
     return buildWhatsAppChatUrl(phone, message)
-  }, [product?.product_images, productName, settings, t, variant, variantId, breakup])
+  }, [productName, settings, t, variant, variantId, breakup])
 
   if (!href) return null
 

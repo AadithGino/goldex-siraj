@@ -12,7 +12,10 @@ import '@/index.css'
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      // Avoid “page reload” flashes when switching browser tabs / reconnecting.
       refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      staleTime: 30_000,
       retry: 1,
     },
   },

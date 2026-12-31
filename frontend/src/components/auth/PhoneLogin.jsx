@@ -20,10 +20,26 @@ const COUNTRY_CODES = [
   { code: '+974', labelKey: 'qatar' },
 ]
 
-export function PhoneLogin({ onSubmit, isLoading }) {
+function splitPrefillPhone(value) {
+  const raw = String(value || '').trim()
+  if (!raw) return { countryCode: '+971', local: '' }
+  if (raw.startsWith('+')) {
+    const digits = raw.slice(1).replace(/\D/g, '')
+    const match = COUNTRY_CODES.find((option) => digits.startsWith(option.code.replace('+', '')))
+    if (match) {
+      const prefix = match.code.replace('+', '')
+      return { countryCode: match.code, local: digits.slice(prefix.length) }
+    }
+    return { countryCode: '+971', local: digits }
+  }
+  return { countryCode: '+971', local: raw.replace(/\D/g, '') }
+}
+
+export function PhoneLogin({ onSubmit, isLoading, initialPhone = '' }) {
   const { t } = useTranslation(['auth', 'common'])
-  const [phone, setPhone] = useState('')
-  const [countryCode, setCountryCode] = useState('+971')
+  const prefill = splitPrefillPhone(initialPhone)
+  const [phone, setPhone] = useState(prefill.local)
+  const [countryCode, setCountryCode] = useState(prefill.countryCode)
 
   const normalizePhone = (raw, selectedCode) => {
     const input = String(raw || '').trim()

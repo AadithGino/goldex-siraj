@@ -1,12 +1,18 @@
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight } from 'lucide-react'
+import { CategoryCard } from '@/components/home/CategoryCard'
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCategories } from '@/hooks/useCategories'
 import { useContentLang } from '@/hooks/useContentLang'
 import { pickField } from '@/lib/contentLocale'
 
-/** Shop By Category — square cards with label below, matching the reference. */
+/** Shop By Category — horizontal scroll with in-section arrows (no View all). */
 export function CategoryStrip() {
   const { t } = useTranslation(['home', 'common'])
   const lang = useContentLang()
@@ -17,9 +23,9 @@ export function CategoryStrip() {
     return (
       <div className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6">
         <Skeleton className="mb-6 h-9 w-56" />
-        <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+        <div className="flex gap-4 overflow-hidden">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="aspect-square rounded-2xl" />
+            <Skeleton key={i} className="aspect-square w-[42%] shrink-0 rounded-2xl sm:w-[28%] lg:w-[15%]" />
           ))}
         </div>
       </div>
@@ -32,42 +38,35 @@ export function CategoryStrip() {
     <section className="py-10 sm:py-12">
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
         <div className="mb-6 flex items-center justify-between gap-4">
-          <h2 className="font-display text-[clamp(24px,2.8vw,38px)] text-navy">{t('home:shopByCategory')}</h2>
-          <Link
-            to="/search"
-            className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-navy hover:text-gold"
-          >
-            {t('common:viewAll')} <ArrowRight className="h-4 w-4" />
-          </Link>
+          <h2 className="font-display text-[clamp(20px,2.2vw,32px)] leading-tight text-navy">
+            {t('home:shopByCategory')}
+          </h2>
         </div>
 
-        <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-6">
-          {topLevel.slice(0, 6).map((category) => {
-            const name = pickField(category, 'name', lang)
-            return (
-            <Link key={category.id} to={`/category/${category.slug}`} className="group block">
-              <div className="aspect-square overflow-hidden rounded-2xl border border-line bg-ivory-3 transition-all group-hover:border-navy group-hover:shadow-[0_10px_24px_rgba(20,33,61,.12)]">
-                {category.image_url ? (
-                  <img
-                    src={category.image_url}
-                    alt={name}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center font-display text-3xl text-gold">
-                    {name.charAt(0)}
-                  </div>
-                )}
-              </div>
-              <p className="mt-3 text-center text-sm font-medium text-navy group-hover:text-gold">
-                {name}
-              </p>
-            </Link>
-            )
-          })}
-        </div>
+        <Carousel
+          opts={{ align: 'start', dragFree: true, containScroll: 'trimSnaps' }}
+          className="px-1"
+        >
+          <CarouselContent className="-ml-3 sm:-ml-4">
+            {topLevel.map((category) => (
+              <CarouselItem
+                key={category.id}
+                className="basis-[42%] pl-3 sm:basis-[28%] sm:pl-4 md:basis-[22%] lg:basis-[16.66%]"
+              >
+                <CategoryCard
+                  category={category}
+                  name={pickField(category, 'name', lang)}
+                />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          {topLevel.length > 3 && (
+            <>
+              <CarouselPrevious className="left-0 border-line bg-white/95 shadow-md disabled:opacity-40 sm:left-1" />
+              <CarouselNext className="right-0 border-line bg-white/95 shadow-md disabled:opacity-40 sm:right-1" />
+            </>
+          )}
+        </Carousel>
       </div>
     </section>
   )

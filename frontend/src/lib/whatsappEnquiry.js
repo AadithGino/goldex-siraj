@@ -6,19 +6,6 @@ export function normalizeWhatsAppDigits(raw) {
   return digits || null
 }
 
-export function pickProductImageUrl(images = [], variantId) {
-  const sorted = [...images].sort(
-    (a, b) =>
-      Number(b.is_primary) - Number(a.is_primary) ||
-      (a.display_order ?? 0) - (b.display_order ?? 0),
-  )
-  const forVariant = sorted.filter(
-    (img) => !img.variant_id || img.variant_id === variantId,
-  )
-  const pool = forVariant.length ? forVariant : sorted
-  return pool[0]?.url || null
-}
-
 export function formatVariantEnquiryLine(variant) {
   if (!variant) return null
   const parts = []
@@ -36,7 +23,6 @@ export function buildWhatsAppEnquiryMessage({
   t,
   productName,
   variant,
-  imageUrl,
   productUrl,
   priceLabel,
 }) {
@@ -52,9 +38,6 @@ export function buildWhatsAppEnquiryMessage({
   }
   if (priceLabel) {
     lines.push(`${t('product:whatsappEnquiry.price')}: ${priceLabel}`)
-  }
-  if (imageUrl) {
-    lines.push(`${t('product:whatsappEnquiry.image')}: ${imageUrl}`)
   }
   if (productUrl) {
     lines.push(`${t('product:whatsappEnquiry.link')}: ${productUrl}`)

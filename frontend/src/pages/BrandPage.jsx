@@ -1,21 +1,20 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SlidersHorizontal } from 'lucide-react'
 import { ProductGrid } from '@/components/product/ProductGrid'
+import { InfiniteScrollSentinel } from '@/components/product/InfiniteScrollSentinel'
 import { QuickViewDialog } from '@/components/product/QuickViewDialog'
 import {
   DesktopFilterAside,
   FilterBar,
-  applyProductFilters,
-  sortProducts,
 } from '@/components/product/FilterBar'
 import { SortSelect } from '@/components/product/SortSelect'
 import { useBrandBySlug, useBrands } from '@/hooks/useBrands'
-import { useProducts } from '@/hooks/useProducts'
-import { useProductPriceMap } from '@/hooks/useProductPriceMap'
+import { useInfiniteProducts } from '@/hooks/useProducts'
 import { useContentLang } from '@/hooks/useContentLang'
 import { pickField } from '@/lib/contentLocale'
+import { toServerProductQuery } from '@/lib/serverProductFilters'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { brandLogoUrl } from '@/lib/catalogPayloads'
@@ -34,7 +33,6 @@ export function BrandPage() {
   const { slug } = useParams()
   const { data: brand, isLoading: brandLoading } = useBrandBySlug(slug)
   const { data: brands } = useBrands()
-  const { data: products, isLoading, error } = useProducts({ brandId: brand?.id })
   const [filters, setFilters] = useState({
     genders: [],
     purities: [],
@@ -51,12 +49,32 @@ export function BrandPage() {
   const [quickViewProduct, setQuickViewProduct] = useState(null)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
-  const { priceMap, isLoadingPrices } = useProductPriceMap(products)
+  const serverQuery = useMemo(
+    () =>
+      toServerProductQuery({
+        filters,
+        sort,
+        extras: {
+          brandId: brand?.id,
+          enabled: Boolean(brand?.id),
+        },
+      }),
+    [filters, sort, brand?.id],
+  )
 
-  const filteredProducts = useMemo(() => {
-    const filtered = applyProductFilters(products, filters, priceMap)
-    return sortProducts(filtered, sort, priceMap)
-  }, [products, filters, sort, priceMap])
+  const {
+    products,
+    total,
+    isLoading,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    error,
+  } = useInfiniteProducts(serverQuery)
+
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) fetchNextPage()
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
   if (brandLoading) {
     return (
@@ -107,15 +125,19 @@ export function BrandPage() {
             onFiltersChange={setFilters}
             brands={brands || []}
             products={products || []}
-            resultCount={filteredProducts.length}
+            resultCount={products.length}
+            showBrandFilter={false}
           />
         </DesktopFilterAside>
         <div>
           <div className="mb-4 flex items-center justify-between gap-3 border-b border-line pb-3">
             <p className="text-sm text-muted">
-              {isLoading || isLoadingPrices
+              {isLoading
                 ? t('common:loading')
-                : t('common:itemCount', { count: filteredProducts.length })}
+                : t('common:itemCount', { count: products.length })}
+              {!isLoading && total > products.length ? (
+                <span className="text-muted/80"> · {total} total</span>
+              ) : null}
             </p>
             <div className="flex items-center gap-2">
               <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
@@ -136,7 +158,8 @@ export function BrandPage() {
                       onFiltersChange={setFilters}
                       brands={brands || []}
                       products={products || []}
-                      resultCount={filteredProducts.length}
+                      resultCount={products.length}
+                      showBrandFilter={false}
                     />
                   </div>
                 </SheetContent>
@@ -145,11 +168,16 @@ export function BrandPage() {
             </div>
           </div>
           <ProductGrid
-            products={filteredProducts}
-            isLoading={isLoading || isLoadingPrices}
+            products={products}
+            isLoading={isLoading && !products.length}
             error={error}
             onQuickView={setQuickViewProduct}
             emptyMessage={t('product:noProductsInBrand', { brand: brandName })}
+          />
+          <InfiniteScrollSentinel
+            hasMore={Boolean(hasNextPage)}
+            isLoading={isFetchingNextPage}
+            onLoadMore={loadMore}
           />
         </div>
       </div>

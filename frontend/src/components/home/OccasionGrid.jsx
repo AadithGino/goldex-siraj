@@ -86,7 +86,7 @@ export function OccasionGrid({ products = [], isLoading = false }) {
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
         <div className="mb-6">
           <p className="text-xs font-black uppercase tracking-[.12em] text-gold">{t('occasionsEyebrow')}</p>
-          <h2 className="font-display text-[clamp(28px,3.3vw,46px)] text-navy">{t('shopByOccasion')}</h2>
+          <h2 className="font-display text-[clamp(20px,2.2vw,32px)] leading-tight text-navy">{t('shopByOccasion')}</h2>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {OCCASIONS.slice(0, 3).map((occasion) => (

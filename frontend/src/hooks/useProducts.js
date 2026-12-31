@@ -1,21 +1,100 @@
-import { useQuery } from '@tanstack/react-query'
-import { getProducts, getProductById } from '@/lib/catalogApi'
+import { useMemo } from 'react'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { getProducts, getProductById, getProductsPage } from '@/lib/catalogApi'
 import { isStorefrontVariantValid } from '@/lib/storefrontVariants'
+
+const DEFAULT_PAGE_SIZE = 24
+
+function pickListOptions(options = {}) {
+  return {
+    categoryId: options.categoryId,
+    brandId: options.brandId,
+    featured: options.featured,
+    occasion: options.occasion,
+    occasions: options.occasions,
+    search: options.search,
+    purity: options.purity,
+    genders: options.genders,
+    gender: options.gender,
+    sizes: options.sizes,
+    size: options.size,
+    stoneTypes: options.stoneTypes,
+    stoneType: options.stoneType,
+    minWeight: options.minWeight,
+    maxWeight: options.maxWeight,
+    minPrice: options.minPrice,
+    maxPrice: options.maxPrice,
+    sort: options.sort,
+    createdWithinDays: options.createdWithinDays,
+    limit: options.limit,
+  }
+}
 
 export function useProducts(options = {}) {
   const {
-    categoryId, brandId, featured, occasion, search, enabled = true,
+    categoryId, brandId, featured, occasion, search, purity, createdWithinDays, limit, enabled = true,
   } = options
 
   return useQuery({
-    queryKey: ['products', { categoryId, brandId, featured, occasion, search }],
+    queryKey: ['products', { categoryId, brandId, featured, occasion, search, purity, createdWithinDays, limit }],
     queryFn: async () => {
-      return getProducts({ categoryId, brandId, featured, occasion, search })
+      return getProducts({ categoryId, brandId, featured, occasion, search, purity, createdWithinDays, limit })
     },
     enabled,
     staleTime: 1000 * 60 * 2,
     refetchOnReconnect: false,
   })
+}
+
+/**
+ * Cursor-based infinite product list for Shop All / category / brand browse.
+ */
+export function useInfiniteProducts(options = {}) {
+  const {
+    limit = DEFAULT_PAGE_SIZE,
+    enabled = true,
+    ...rest
+  } = options
+
+  const filters = { ...pickListOptions(rest), limit }
+
+  const query = useInfiniteQuery({
+    queryKey: ['products-infinite', filters],
+    queryFn: ({ pageParam }) => getProductsPage({
+      ...filters,
+      cursor: pageParam || undefined,
+      page: 1,
+    }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => (
+      lastPage?.hasMore && lastPage?.nextCursor ? lastPage.nextCursor : undefined
+    ),
+    enabled,
+    staleTime: 1000 * 60 * 2,
+    refetchOnReconnect: false,
+  })
+
+  const products = useMemo(() => {
+    const seen = new Set()
+    const rows = []
+    for (const page of query.data?.pages || []) {
+      for (const product of page.items || []) {
+        const id = product?.id
+        if (!id || seen.has(id)) continue
+        seen.add(id)
+        rows.push(product)
+      }
+    }
+    return rows
+  }, [query.data])
+
+  const total = query.data?.pages?.[0]?.meta?.total ?? products.length
+
+  return {
+    ...query,
+    products,
+    total,
+  }
 }
 
 export function useProductBySlug(slug) {

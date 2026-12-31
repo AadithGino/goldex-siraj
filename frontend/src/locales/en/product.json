@@ -155,7 +155,7 @@
   "certifications": "Certifications",
   "breakup": {
     "goldValue": "GOLD VALUE",
-    "makingChargeShort": "V.A",
+    "makingChargeShort": "Making charge",
     "stoneCharge": "STONE CHARGE",
     "stone": "STONE",
     "vatPercent": "VAT ({{percent}}%)",

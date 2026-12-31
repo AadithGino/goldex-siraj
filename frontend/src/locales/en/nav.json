@@ -1,6 +1,14 @@
 {
   "home": "Home",
   "shopAll": "Shop All",
+  "browsePurity": "Purity",
+  "browsePurityAll": "All",
+  "purityShort": {
+    "18k": "18K",
+    "21k": "21K",
+    "22k": "22K",
+    "24k": "24K"
+  },
   "shop": "Shop",
   "wishlist": "Wishlist",
   "cart": "Cart",
@@ -13,7 +21,7 @@
   "accountAria": "Account",
   "cartAria": "Cart",
   "menuAria": "Menu",
-    "footer": {
+  "footer": {
     "shopHeading": "Shop",
     "allJewellery": "All Jewellery",
     "customJewellery": "Custom jewellery",

@@ -250,6 +250,7 @@ export function ProductPage() {
               <ProductPriceSummary
                 variantId={activeVariantId}
                 showPaymentOptions={false}
+                showTabbyPromo
               />
             </div>
 
@@ -272,7 +273,6 @@ export function ProductPage() {
                 customizationRequest={
                   product.is_customizable ? customizationRequest : undefined
                 }
-                product={product}
                 productName={productName}
                 variant={activeVariant}
                 isOutOfStock={isOutOfStock}
@@ -290,6 +290,7 @@ export function ProductPage() {
               <ProductPaymentOptions
                 className="mt-4 lg:mt-5"
                 price={priceBreakup.display_total ?? priceBreakup.total}
+                showTabby={false}
               />
             )}
 
@@ -427,7 +428,6 @@ export function ProductPage() {
       </div>
 
       <MobileProductActionBar
-        product={product}
         productName={productName}
         variant={activeVariant}
         variantId={activeVariantId}

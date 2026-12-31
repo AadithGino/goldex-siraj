@@ -13,7 +13,7 @@ export function SellGoldSection() {
         <Coins className="h-4 w-4 text-gold" />
         <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-gold">{t('heroBadge')}</span>
       </div>
-      <h2 className="mt-4 font-display text-[clamp(1.5rem,4vw,2.35rem)] leading-tight text-ivory">
+      <h2 className="mt-4 font-display text-[clamp(1.5rem,4vw,2.35rem)] leading-tight text-gold-3!">
         {t('heroTitle')}
       </h2>
       <p className="mt-3 max-w-xl text-sm leading-relaxed text-gold-3/85 sm:text-base">{t('heroDesc')}</p>

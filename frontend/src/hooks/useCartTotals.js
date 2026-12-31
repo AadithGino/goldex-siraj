@@ -17,8 +17,9 @@ export function useCartTotals(cartItems, appliedCouponCode = null) {
       return api.post('/customer/cart/quote', body)
     },
     enabled: Array.isArray(cartItems) && cartItems.length > 0,
-    staleTime: 5_000,
-    refetchOnWindowFocus: true,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   })
 
   const quote = quoteQuery.data
@@ -54,7 +55,9 @@ export function useCartTotals(cartItems, appliedCouponCode = null) {
     taxMode: totals.tax_mode || 'exclusive',
     afterDiscount: Math.max(0, subtotal - discount),
     total: quoteQuery.isError ? null : total,
-    isLoading: quoteQuery.isLoading || quoteQuery.isFetching,
+    // Only block UI on the first quote — background refetch must not flash checkout.
+    isLoading: quoteQuery.isLoading,
+    isFetching: quoteQuery.isFetching,
     linePrices,
     taxBreakdown: totals.tax_breakdown || {
       standard_rated_total: totals.standard_rated_total || 0,

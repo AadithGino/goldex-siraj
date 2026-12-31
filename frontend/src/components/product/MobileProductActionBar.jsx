@@ -4,7 +4,6 @@ import { usePriceBreakup } from '@/hooks/usePriceBreakup'
 import { formatINR } from '@/lib/pricing'
 
 export function MobileProductActionBar({
-  product,
   productName,
   variant,
   variantId,
@@ -38,7 +37,6 @@ export function MobileProductActionBar({
           compact
           variantId={variantId}
           customizationRequest={customizationRequest}
-          product={product}
           productName={productName}
           variant={variant}
           isOutOfStock={isOutOfStock}

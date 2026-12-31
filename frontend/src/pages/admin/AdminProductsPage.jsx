@@ -28,7 +28,13 @@ export function AdminProductsPage() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [page, setPage] = useState(1)
-  const { data, isLoading, error } = useAdminProducts({ page, limit: PAGE_SIZE, search: search || undefined })
+  const { data, isLoading, error } = useAdminProducts({
+    page,
+    limit: PAGE_SIZE,
+    search: search || undefined,
+    categoryId: categoryFilter,
+    status: statusFilter,
+  })
   const products = data?.items || []
   const meta = data?.meta || { page: 1, pages: 1, total: 0, limit: PAGE_SIZE }
   const { data: categories } = useAdminCategories()
@@ -54,14 +60,9 @@ export function AdminProductsPage() {
     }
   }
 
-  const filtered = products.filter((p) => {
-    const matchStatus = statusFilter === 'all' || p.status === statusFilter
-    const matchCat = categoryFilter === 'all' || p.category_id === categoryFilter
-    return matchStatus && matchCat
-  })
-
   const totalPages = Math.max(1, meta.pages || 1)
-  const paginated = filtered
+  const totalCount = meta.total ?? products.length
+  const paginated = products
 
   const handleFilterChange = (setter) => (val) => {
     setter(val)
@@ -157,8 +158,7 @@ export function AdminProductsPage() {
       ) : (
         <>
           <p className="mb-3 text-xs text-muted">
-            {filtered.length} product{filtered.length !== 1 ? 's' : ''}
-            {filtered.length !== (products?.length || 0) && ` (filtered from ${products?.length})`}
+            {totalCount} product{totalCount !== 1 ? 's' : ''}
           </p>
           <div className="space-y-3">
             {paginated.map((product) => {
@@ -186,7 +186,7 @@ export function AdminProductsPage() {
                         <ArabicContentBadge
                           show={hasArabicContent(product, [
                             'name',
-                            'short_desc',
+                            'short_description',
                             'description',
                             'customization_note',
                           ])}
@@ -239,7 +239,7 @@ export function AdminProductsPage() {
           {totalPages > 1 && (
             <div className="mt-6 flex items-center justify-between">
               <p className="text-xs text-muted">
-                Page {page} of {totalPages} · {filtered.length} products
+                Page {page} of {totalPages} · {totalCount} products
               </p>
               <div className="flex gap-2">
                 <Button

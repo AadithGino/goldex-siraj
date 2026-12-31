@@ -121,6 +121,7 @@
   "signedOut": "Signed out",
   "welcomeBack": "Welcome back!",
   "otpSentDemo": "OTP sent. Please check your phone.",
+  "otpSentEmail": "OTP sent. Please check your email.",
   "returnRequestSubmitted": "Request submitted — we will review shortly",
   "schemeEnrolled": "Enrolled! Track and pay installments from your scheme dashboard.",
   "schemePaymentSuccess": "Installment payment recorded · Invoice {{number}}",

@@ -14,6 +14,7 @@ import { tabbyUnavailableMessage } from '@/lib/tabby'
 import { TABBY_LOGO_SRC } from '@/lib/tabbyBrand'
 import { useStoreSettings } from '@/hooks/useStoreSettings'
 import { PolicyLinks } from '@/components/legal/PolicyLinks'
+import { BankTransferDetails } from '@/components/checkout/BankTransferDetails'
 
 export function PaymentConfirm({
   total,
@@ -188,11 +189,7 @@ export function PaymentConfirm({
         </p>
       )}
 
-      {method === 'manual' && (
-        <div className="rounded-lg border border-line bg-white p-3">
-          <p className="text-xs leading-relaxed text-muted">No payment is collected on this website. After the store confirms your order by phone, transfer to the provided bank account. Your order is marked paid only after an owner or manager verifies the payment.</p>
-        </div>
-      )}
+      {method === 'manual' && <BankTransferDetails />}
 
       {isTabby && (
         <div className="space-y-2 rounded-lg border border-line bg-white p-3">
